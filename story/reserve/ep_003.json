@@ -1,0 +1,119 @@
+{
+  "title": "ফারহার আঁকা ছবি",
+  "hook": "ফারহার ছবিটা কোথায় গেল?",
+  "episode_summary": "ফারহা মন খারাপ করল কারণ তার আঁকা ছবি হারিয়ে গিয়েছিল; আম্মু সেটা যত্ন করে ফ্রিজে লাগিয়ে রেখেছিলেন।",
+  "next_hint": "ফারহা এবার আম্মুর জন্য একটা বিশেষ ছবি আঁকার পরিকল্পনা করে।",
+  "caption": "ছোট ছোট ভালোবাসা ❤️ আপনার মা কি কখনও আপনার কিছু যত্ন করে রেখেছেন?",
+  "hashtags": [
+    "#মা",
+    "#ভালোবাসা",
+    "#ফারহার_ঘর"
+  ],
+  "scenes": [
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha",
+        "babu"
+      ],
+      "lines": [
+        {
+          "speaker": "farha",
+          "text": "বাবু, আমার আঁকা ছবিটা কোথায়? আমি সব জায়গায় খুঁজেছি।",
+          "emotion": "sad",
+          "clip": null
+        },
+        {
+          "speaker": "babu",
+          "text": "আমি তো দেখিনি। হয়তো আম্মু ফেলে দিয়েছে।",
+          "emotion": "surprised",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "farha",
+          "text": "আমি সারা বিকেল ধরে ওটা এঁকেছিলাম।",
+          "emotion": "sad",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "আম্মুর কাছে ওটার কোনো দামই নেই।",
+          "emotion": "sad",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "ফারহা, চোখ মুছে ফ্রিজের দরজাটা দেখ তো।",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "ওমা! আমার ছবি! তুমি এটা ফ্রিজে লাগিয়েছ?",
+          "emotion": "surprised",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha",
+        "babu"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "তোর সব ছবিই আমার কাছে সবচেয়ে দামি।",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "আম্মু, আমি দুঃখিত, তোমাকে ভুল বুঝেছিলাম।",
+          "emotion": "sad",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha",
+        "ammu"
+      ],
+      "lines": [
+        {
+          "speaker": "farha",
+          "text": "আমি কালই তোমার জন্য আরেকটা ছবি আঁকব।",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "ammu",
+          "text": "আমি অপেক্ষায় থাকব, মা।",
+          "emotion": "happy",
+          "clip": null
+        }
+      ]
+    }
+  ]
+}

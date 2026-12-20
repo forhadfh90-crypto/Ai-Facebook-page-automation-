@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+out/*.mp4
+out/*.png
+out/*.wav
+out/*.mp3
+out/work/
+*.tmp

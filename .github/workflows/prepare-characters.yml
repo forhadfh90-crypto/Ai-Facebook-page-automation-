@@ -1,0 +1,34 @@
+name: prepare-characters
+
+# characters/_raw/<চরিত্র>/neutral.png (ইত্যাদি) আপলোড করে এটা চালালে ব্যাকগ্রাউন্ড মুছে স্বচ্ছ ছবি তৈরি হবে।
+on:
+  workflow_dispatch:
+    inputs:
+      tolerance:
+        description: "ব্যাকগ্রাউন্ড মোছার সহনসীমা (ডিফল্ট ৩৮; ঠিকমতো না মুছলে বাড়ান)"
+        default: "38"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m tools.prepare_characters --tol ${{ github.event.inputs.tolerance }}
+      - name: commit
+        run: |
+          git config user.name "page-bot"
+          git config user.email "page-bot@users.noreply.github.com"
+          git add characters 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "bot: prepared characters"
+            git pull --rebase --autostash || true
+            git push
+          fi

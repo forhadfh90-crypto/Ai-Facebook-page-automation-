@@ -1,0 +1,110 @@
+name: daily-post
+
+# সময় UTC তে লেখা (ঢাকা = UTC+6)। config/config.yaml এর slots এর সময়ের সঙ্গে মিলিয়ে রাখুন।
+#   0 6  * * *  = ঢাকা দুপুর ১২:০০  (morning স্লট)
+#   0 14 * * *  = ঢাকা রাত ৮:০০   (evening স্লট)
+# GitHub এর শিডিউল কয়েক মিনিট থেকে কখনো আরও বেশি দেরিতে চলতে পারে; এটা স্বাভাবিক।
+on:
+  schedule:
+    - cron: "0 6 * * *"
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "স্লট (morning / evening / auto)"
+        default: "auto"
+      mode:
+        description: "config (config এর মতো) / dry-run (পোস্ট হবে না) / live (সত্যিই পোস্ট)"
+        default: "dry-run"
+        type: choice
+        options: [config, dry-run, live]
+      kind:
+        description: "ধরন (auto / video / image)"
+        default: "auto"
+        type: choice
+        options: [auto, video, image]
+      force:
+        description: "আজকের স্লটে আগে পোস্ট হয়ে থাকলেও চালাও"
+        default: false
+        type: boolean
+
+concurrency:
+  group: page-automation
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Dhaka
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: সিস্টেম প্যাকেজ (ffmpeg, বাংলা ফন্ট)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm0 libfribidi0 libharfbuzz0b
+
+      - name: পাইথন প্যাকেজ
+        run: pip install -r requirements.txt
+
+      - name: কোন স্লট?
+        id: slot
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 6 * * *")  echo "slot=morning" >> "$GITHUB_OUTPUT" ;;
+            "0 14 * * *") echo "slot=evening" >> "$GITHUB_OUTPUT" ;;
+            *)            echo "slot=${{ github.event.inputs.slot || 'auto' }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - name: ভিডিও/ছবি বানাও ও পোস্ট করো
+        run: |
+          ARGS="--slot ${{ steps.slot.outputs.slot }}"
+          case "${{ github.event.inputs.mode }}" in
+            dry-run) ARGS="$ARGS --dry-run" ;;
+            live)    ARGS="$ARGS --live" ;;
+          esac
+          if [ "${{ github.event.inputs.kind }}" = "video" ]; then ARGS="$ARGS --kind video"; fi
+          if [ "${{ github.event.inputs.kind }}" = "image" ]; then ARGS="$ARGS --kind image"; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          python -m src.main run $ARGS
+
+      - name: গল্পের স্মৃতি ও রেকর্ড সংরক্ষণ (repo তে commit)
+        if: always()
+        run: |
+          git config user.name "page-bot"
+          git config user.email "page-bot@users.noreply.github.com"
+          git add story data inbox 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "bot: update story memory and post log"
+            git pull --rebase --autostash || true
+            git push || echo "push ব্যর্থ, পরের রানে আবার চেষ্টা হবে"
+          fi
+
+      - name: তৈরি ফাইল (পরীক্ষা/ফেসবুক ব্যর্থ হলে এখান থেকে ডাউনলোড করুন)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-${{ github.run_id }}
+          path: |
+            out/*.mp4
+            out/*.jpg
+            out/ready_to_post/
+            out/last_run.json
+          retention-days: 3
+          if-no-files-found: ignore

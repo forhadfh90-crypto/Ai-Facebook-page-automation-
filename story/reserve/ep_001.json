@@ -1,0 +1,119 @@
+{
+  "title": "আম্মুর গোপন চকলেট",
+  "hook": "আম্মুর চকলেট গেল কোথায়?",
+  "episode_summary": "আম্মুর আলমারির চকলেট খেয়ে ফারহা ধরা পড়ল; শেষে আম্মু সবাইকে একটা করে চকলেট ভাগ করে দিলেন।",
+  "next_hint": "পরদিন আম্মু নতুন কোথায় চকলেট লুকাবেন তা নিয়ে ফারহা আর বাবুর গোয়েন্দাগিরি।",
+  "caption": "আম্মুর চকলেট চুরির ঘটনা 😄 আপনার ঘরেও কি এমন কেউ আছে? কমেন্টে জানান!",
+  "hashtags": [
+    "#ফারহার_ঘর",
+    "#মজার_গল্প"
+  ],
+  "scenes": [
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "ফারহা, আমার আলমারির চকলেটটা কে খেয়েছে?",
+          "emotion": "angry",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "আমি না আম্মু! আমি তো ঘুমাচ্ছিলাম!",
+          "emotion": "surprised",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "babu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "babu",
+          "text": "ফারহা, তোমার ঠোঁটে চকলেট লেগে আছে।",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "চুপ করো বাবু! আম্মু শুনলে আমার খবর আছে।",
+          "emotion": "angry",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha",
+        "babu"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "ও আচ্ছা! ঘুমের মধ্যে চকলেট খাওয়া হয়েছে?",
+          "emotion": "angry",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "উফ্‌! আচ্ছা, আমি খেয়েছি। শুধু একটা, আর একটা, আর একটা।",
+          "emotion": "sad",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "babu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "babu",
+          "text": "আমার ভাগটা কই, ফারহা?",
+          "emotion": "surprised",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "তোমার ভাগ আমি পরে দেব, প্রমিস।",
+          "emotion": "neutral",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "যা, আজ রাতে সবাই মিলে একটা করে চকলেট খাব।",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "সত্যি আম্মু? তুমি সবচেয়ে ভালো আম্মু!",
+          "emotion": "happy",
+          "clip": null
+        }
+      ]
+    }
+  ]
+}

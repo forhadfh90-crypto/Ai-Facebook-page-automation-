@@ -1,0 +1,227 @@
+"""মূল পরিচালক: একটা স্লটের কাজ শেষ করে (ভিডিও/ছবি/ম্যানুয়াল ভিডিও পোস্ট)।
+
+ব্যবহার:
+  python -m src.main run --slot morning|evening|auto [--dry-run] [--force] [--kind video|image]
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import pathlib
+import re
+import shutil
+import sys
+
+from . import post_facebook as fbpost
+from . import script_gen, story_state
+from .common import DATA, OUT, ROOT, ascii_digits, die, load_bible, load_config, log, now_local, read_json, write_json
+from .render import render_image_post, render_video
+
+MANUAL = ROOT / "inbox" / "manual"
+POSTS_LOG = DATA / "posts.json"
+PHONE_RE = re.compile(r"(?:\+?88)?01[3-9]\d{8}|\b\d{9,}\b")
+
+
+# ----------------------------------------------------------------- গেট ----
+def gate_text(cfg: dict, *texts: str) -> str | None:
+    g = cfg["gates"]
+    blob = " ".join(t for t in texts if t)
+    for w in g.get("blocked_words") or []:
+        if w and w in blob:
+            return f"নিষিদ্ধ শব্দ: {w}"
+    if g.get("block_phone_like_numbers") and PHONE_RE.search(ascii_digits(blob).replace(" ", "")):
+        return "ফোন নম্বরের মতো সংখ্যা"
+    return None
+
+
+def gate_video(cfg: dict, path: pathlib.Path, seconds: float) -> str | None:
+    v = cfg["video"]
+    if seconds < v["min_seconds"] - 3:
+        return f"ভিডিও খুব ছোট ({seconds:.0f}s)"
+    if seconds > v["max_seconds"] + 5:
+        return f"ভিডিও খুব বড় ({seconds:.0f}s)"
+    if path.stat().st_size > 900 * 1024 * 1024:
+        return "ফাইল অতিরিক্ত বড়"
+    return None
+
+
+# --------------------------------------------------------------- রেকর্ড ----
+def already_posted(slot_key: str) -> bool:
+    return any(p.get("slot_key") == slot_key and p.get("ok") for p in read_json(POSTS_LOG, []))
+
+
+def log_post(entry: dict) -> None:
+    posts = read_json(POSTS_LOG, [])
+    posts.append(entry)
+    write_json(POSTS_LOG, posts[-400:])
+
+
+def auto_slot(cfg: dict) -> str:
+    now = now_local(cfg)
+    best, gap = "morning", 10 ** 9
+    for name, s in cfg["slots"].items():
+        hh, mm = map(int, s["local_time"].split(":"))
+        g = abs((now.hour * 60 + now.minute) - (hh * 60 + mm))
+        if g < gap:
+            best, gap = name, g
+    return best
+
+
+# ------------------------------------------------------------ ম্যানুয়াল ----
+def next_manual() -> pathlib.Path | None:
+    if not MANUAL.exists():
+        return None
+    vids = sorted(p for p in MANUAL.glob("*") if p.suffix.lower() in (".mp4", ".mov") and p.is_file())
+    return vids[0] if vids else None
+
+
+def run_manual(cfg: dict, video: pathlib.Path, slot_key: str, dry: bool) -> dict:
+    cap_file = video.with_suffix(".txt")
+    caption = cap_file.read_text(encoding="utf-8").strip() if cap_file.exists() else video.stem.replace("_", " ")
+    tags = " ".join(cfg["facebook"].get("default_hashtags", []))
+    disc = cfg["facebook"].get("disclosure_line", "")
+    text = "\n\n".join(x for x in (caption, tags) if x)
+    why = gate_text(cfg, text)
+    if why:
+        raise RuntimeError(f"ম্যানুয়াল ভিডিওর ক্যাপশন আটকে গেছে: {why}")
+    entry = {"slot_key": slot_key, "kind": "manual", "file": video.name, "ok": False, "dry": dry}
+    if dry:
+        log(f"🧪 dry-run: ম্যানুয়াল ভিডিও '{video.name}' পোস্ট হতো। ক্যাপশন:\n{text}")
+        entry["ok"] = False
+        return entry
+    res = fbpost.publish(cfg, "video", video, text, caption[:80], f"manual_{video.stem}")
+    entry.update(res)
+    if res["ok"]:
+        done = MANUAL / "done"
+        done.mkdir(exist_ok=True)
+        shutil.move(str(video), done / video.name)
+        if cap_file.exists():
+            shutil.move(str(cap_file), done / cap_file.name)
+    return entry
+
+
+# ----------------------------------------------------------------- ভিডিও ----
+def run_video(cfg: dict, bible: dict, st: dict, slot_key: str, dry: bool) -> dict:
+    script, why = None, None
+    for attempt in range(1, int(cfg["gates"]["max_regenerate_attempts"]) + 1):
+        script = script_gen.generate_episode(cfg, bible, st, dry)
+        if not script:
+            die("কোনো স্ক্রিপ্ট পাওয়া যায়নি: AI key নেই বা ব্যর্থ, আর মজুদ এপিসোডও শেষ। story/reserve/ এ নতুন ep_XXX.json যোগ করুন।")
+        dialogue = " ".join(l["text"] for sc in script["scenes"] for l in sc["lines"])
+        why = gate_text(cfg, dialogue, script["title"], script["caption"], script["hook"])
+        if not why:
+            break
+        log(f"🚧 স্ক্রিপ্ট আটকালো ({why}), আবার লিখছি ({attempt})")
+        script = None
+    if not script:
+        die(f"স্ক্রিপ্ট গেট পার হয়নি: {why}")
+
+    OUT.mkdir(exist_ok=True)
+    stem = f"{dt.date.today().isoformat()}_{slot_key.split('_')[-1]}_ep{script['episode_no']}"
+    video = OUT / f"{stem}.mp4"
+    info = render_video(cfg, bible, script, video, OUT / "work" / stem)
+    why = gate_video(cfg, video, info["seconds"])
+    if why:
+        die(f"ভিডিও গেট পার হয়নি: {why}")
+    text = fbpost.build_description(script, cfg)
+    entry = {"slot_key": slot_key, "kind": "video", "title": script["title"], "episode_no": script["episode_no"],
+             "source": script.get("source"), "voice": info["voice_providers"], "file": video.name, "dry": dry,
+             "seconds": round(info["seconds"], 1), "ok": False}
+    if dry:
+        log(f"🧪 dry-run: '{script['title']}' পোস্ট হতো।\n--- ক্যাপশন ---\n{text}\n---------------")
+        # ড্রাই-রানেও গল্পের ধারাবাহিকতা এগোয় না, যাতে পরীক্ষায় স্মৃতি নষ্ট না হয়
+        return entry
+    res = fbpost.publish(cfg, "video", video, text, script["title"], stem)
+    entry.update(res)
+    if res["ok"] or res["method"] == "park":
+        script_gen.commit_episode(st, script, res["id"] if res["ok"] else None)
+        story_state.save_state(st)
+    return entry
+
+
+# ------------------------------------------------------------------ ছবি ----
+def run_image(cfg: dict, bible: dict, st: dict, slot_key: str, dry: bool) -> dict:
+    spec = script_gen.generate_image_post(cfg, bible, st)
+    if not spec:
+        log("ছবির পোস্টের মজুদ/AI কিছুই নেই; ভিডিওতে ফিরে যাচ্ছি")
+        return run_video(cfg, bible, st, slot_key, dry)
+    why = gate_text(cfg, spec["quote"], spec["caption"])
+    if why:
+        log(f"🚧 ছবির লেখা আটকালো ({why}); ভিডিওতে ফিরছি")
+        return run_video(cfg, bible, st, slot_key, dry)
+    OUT.mkdir(exist_ok=True)
+    stem = f"{dt.date.today().isoformat()}_{slot_key.split('_')[-1]}_image"
+    img = OUT / f"{stem}.jpg"
+    render_image_post(cfg, bible, spec, img)
+    text = "\n\n".join(x for x in (spec["caption"], " ".join(spec["hashtags"]),
+                                   cfg["facebook"].get("disclosure_line", "")) if x)
+    entry = {"slot_key": slot_key, "kind": "image", "quote": spec["quote"], "source": spec.get("source"),
+             "file": img.name, "dry": dry, "ok": False}
+    if dry:
+        log(f"🧪 dry-run: ছবির পোস্ট হতো।\n{text}")
+        return entry
+    res = fbpost.publish(cfg, "image", img, text, "", stem)
+    entry.update(res)
+    if res["ok"] or res["method"] == "park":
+        script_gen.commit_image_post(st, spec)
+        story_state.save_state(st)
+    return entry
+
+
+# ----------------------------------------------------------------- মূল ----
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--slot", default="auto")
+    r.add_argument("--dry-run", action="store_true", help="config এর মান উপেক্ষা করে ড্রাই-রান")
+    r.add_argument("--live", action="store_true", help="config এ dry_run: true থাকলেও এবার সত্যিই পোস্ট")
+    r.add_argument("--force", action="store_true", help="আজকের এই স্লট আগেই পোস্ট হয়ে থাকলেও চালাও")
+    r.add_argument("--kind", choices=["video", "image"], default=None)
+    args = ap.parse_args()
+
+    cfg, bible = load_config(), load_bible()
+    dry = True if args.dry_run else (False if args.live else bool(cfg.get("dry_run", True)))
+    slot = auto_slot(cfg) if args.slot == "auto" else args.slot
+    if slot not in cfg["slots"]:
+        die(f"অজানা স্লট '{slot}'; আছে: {list(cfg['slots'])}")
+    now = now_local(cfg)
+    slot_key = f"{now.date().isoformat()}_{slot}"
+    log(f"▶ স্লট: {slot_key} | dry_run={dry} | সময়: {now:%Y-%m-%d %H:%M}")
+
+    if not dry and not args.force and already_posted(slot_key):
+        log("⏭  এই স্লটে আজ আগেই পোস্ট হয়েছে; বাদ (জোর করতে --force)")
+        return
+    if not dry:
+        try:
+            log(f"✔ ফেসবুক পেজ পাওয়া গেছে: {fbpost.verify_token(cfg)}")
+        except Exception as e:  # noqa: BLE001
+            log(f"⚠  ফেসবুক যাচাই ব্যর্থ ({str(e)[:300]}); ভিডিও বানিয়ে 'ready_to_post' এ রাখা হবে")
+
+    st = story_state.load_state()
+    manual = None if args.kind else next_manual()
+    if manual:
+        entry = run_manual(cfg, manual, slot_key, dry)
+    else:
+        kind = args.kind
+        if not kind:
+            kind = "video"
+            if slot_prefers_image(cfg, slot, now):
+                kind = "image"
+        entry = (run_image if kind == "image" else run_video)(cfg, bible, st, slot_key, dry)
+
+    entry["at"] = now.isoformat(timespec="seconds")
+    if not dry:
+        log_post(entry)
+    write_json(OUT / "last_run.json", entry)
+    log(f"🏁 শেষ: {entry}")
+    if not dry and not entry.get("ok") and entry.get("method") != "park":
+        sys.exit(2)  # ব্যর্থ হলে workflow লাল হবে ⇒ GitHub আপনাকে ইমেইলে জানাবে
+
+
+def slot_prefers_image(cfg: dict, slot: str, now: dt.datetime) -> bool:
+    return slot == "evening" and now.weekday() in cfg.get("image_post_weekdays", [])
+
+
+if __name__ == "__main__":
+    main()

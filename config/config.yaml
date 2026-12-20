@@ -1,0 +1,103 @@
+# ============================================================
+#  AI Page Automation - মূল কনফিগ
+#  এই ফাইলটাই সিস্টেমের "রিমোট কন্ট্রোল"। কোড না ছুঁয়ে এখান থেকেই সব বদলানো যায়।
+# ============================================================
+
+# ---------- নিরাপত্তা সুইচ ----------
+# true থাকলে ভিডিও বানাবে কিন্তু ফেসবুকে পোস্ট করবে না (out/ এ রেখে দেবে)।
+# প্রথম ৩-৫টি ভিডিও নিজে দেখে ঠিক মনে হলে এটা false করুন।
+dry_run: true
+
+# ---------- সময়সূচি (বাংলাদেশ সময়) ----------
+timezone: "Asia/Dhaka"
+# GitHub Actions এর cron UTC তে চলে (ঢাকা = UTC+6)। ঘণ্টা বদলাতে .github/workflows/daily.yml ও দেখুন।
+slots:
+  morning:   { local_time: "12:00", prefer: "video" }
+  evening:   { local_time: "20:00", prefer: "video" }
+# সপ্তাহের কোন দিনে (0=সোম ... 6=রবি) evening স্লটে ছবির পোস্ট যাবে
+image_post_weekdays: [2, 5]
+
+# ---------- ভিডিওর মাপ ----------
+video:
+  width: 720
+  height: 1280
+  fps: 24
+  min_seconds: 30
+  max_seconds: 90
+  target_seconds: [40, 60]      # স্ক্রিপ্ট লেখার সময় AI কে এই দৈর্ঘ্য চাওয়া হবে
+  words_per_second: 2.2         # বাংলা কথার গড় গতি (দৈর্ঘ্য অনুমানে লাগে)
+  line_pause_seconds: 0.30
+  scene_fade_seconds: 0.20
+  music_volume: 0.10            # music/ ফোল্ডারে গান থাকলে এই ভলিউমে বাজবে
+  target_loudness_lufs: -16
+
+# ---------- ফন্ট (বাংলা) - প্রথমটা যেটা পাওয়া যায় ----------
+fonts:
+  - "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf"
+  - "/usr/share/fonts/truetype/noto/NotoSerifBengali-Bold.ttf"
+  - "/usr/share/fonts/truetype/freefont/FreeSans.ttf"
+  - "/usr/share/fonts/truetype/freefont/FreeSerif.ttf"
+
+# ---------- AI লেখক (একটা ফেল করলে পরেরটা) ----------
+# প্রতিটির জন্য API key লাগে (GitHub Secrets এ)। যেটার key নেই সেটা নিজে থেকে বাদ যায়।
+# ফ্রি টিয়ারের সীমা প্রায়ই বদলায়, তাই মডেলের নাম এখানে রাখা হয়েছে, দরকারে বদলে নিন।
+llm_order: ["gemini", "groq", "openrouter", "reserve"]
+llm:
+  gemini:
+    models: ["gemini-3.5-flash", "gemini-2.5-flash"]
+    secret: "GEMINI_API_KEY"
+  groq:
+    models: ["llama-3.3-70b-versatile"]
+    secret: "GROQ_API_KEY"
+  openrouter:
+    models: ["meta-llama/llama-3.3-70b-instruct:free"]
+    secret: "OPENROUTER_API_KEY"
+  temperature: 0.9
+  max_attempts_per_model: 2
+
+# ---------- ভয়েস (একটা ফেল করলে পরেরটা) ----------
+# voice_bank   = আপনার রেকর্ড করা আসল ভয়েস ক্লিপ (voices/<চরিত্র>/)
+# elevenlabs   = ভয়েস ক্লোন (ফ্রি প্ল্যানের শর্ত ও সীমা নিজে দেখে নিন; key না থাকলে বাদ)
+# edge_tts     = বিনা key এর ফ্রি বাংলা TTS (নন-অফিশিয়াল, মাঝে মাঝে বন্ধ হতে পারে)
+# silent       = শেষ ভরসা: ভয়েস ছাড়া, শুধু ক্যাপশন + মিউজিকের ভিডিও
+tts_order: ["voice_bank", "elevenlabs", "edge_tts", "silent"]
+tts:
+  edge_tts:
+    # চরিত্র ভেদে ভয়েস চরিত্রের ফাইলে (story/bible.yaml) দেওয়া আছে
+    default_voice: "bn-BD-NabanitaNeural"
+  elevenlabs:
+    model: "eleven_multilingual_v2"
+    secret: "ELEVENLABS_API_KEY"
+
+# ---------- ফেসবুক ----------
+facebook:
+  graph_version: "v26.0"
+  page_id_secret: "FB_PAGE_ID"
+  token_secret: "FB_PAGE_TOKEN"
+  # reel -> সাধারণ ভিডিও -> (ব্যর্থ হলে) "ম্যানুয়াল পোস্টের জন্য রেডি" ফোল্ডারে রাখা
+  post_order: ["reel", "video", "park"]
+  disclosure_line: "🤖 এই গল্পটি AI-এর সহায়তায় তৈরি।"   # খালি রাখলে লাইনটা যাবে না
+  default_hashtags: ["#ফারহা", "#গল্প", "#পারিবারিক", "#reels"]
+
+# ---------- কোয়ালিটি গেট (পোস্টের আগে স্বয়ংক্রিয় যাচাই) ----------
+gates:
+  max_regenerate_attempts: 3
+  blocked_words: []             # এখানে নিষিদ্ধ শব্দ যোগ করুন, যেমন ["শব্দ১", "শব্দ২"]
+  block_phone_like_numbers: true
+
+# ---------- শেখার লুপ ----------
+insights:
+  fetch_last_n_videos: 30
+  # মেট্রিকের নাম Meta প্রায়ই বদলায়; যেগুলো কাজ করে না সেগুলো নিজে বাদ পড়ে।
+  # কোনটা চালু তা data/metrics_available.json এ লেখা থাকে।
+  video_metric_candidates:
+    - "total_video_views"
+    - "total_video_avg_time_watched"
+    - "total_video_view_total_time"
+    - "post_video_avg_time_watched"
+    - "post_video_view_time"
+    - "blue_reels_play_count"
+    - "fb_reels_total_plays"
+    - "fb_reels_replay_count"
+    - "post_video_followers"
+    - "post_video_social_actions"

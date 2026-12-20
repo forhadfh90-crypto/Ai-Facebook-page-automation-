@@ -1,0 +1,118 @@
+{
+  "title": "বৃষ্টির দিনের ছাতা",
+  "hook": "বৃষ্টিতে ভিজলে কী হবে?",
+  "episode_summary": "বৃষ্টিতে খেলতে চাওয়া ফারহাকে আম্মু বারণ করলেন; বাবু একটা ছাতা এনে সবাইকে নিয়ে বারান্দায় বৃষ্টি দেখার মজা তৈরি করল।",
+  "next_hint": "বারান্দার গল্পে বাবু একটা রহস্যময় চিঠি খুঁজে পায়।",
+  "caption": "বৃষ্টির দিনে আপনার ছোটবেলার সবচেয়ে মজার স্মৃতি কী ছিল? ☔",
+  "hashtags": [
+    "#বৃষ্টি",
+    "#ফারহার_ঘর"
+  ],
+  "scenes": [
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha",
+        "ammu"
+      ],
+      "lines": [
+        {
+          "speaker": "farha",
+          "text": "আম্মু, বাইরে কী সুন্দর বৃষ্টি! আমি ভিজব!",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "ammu",
+          "text": "একদম না। ভিজলে জ্বর আসবে।",
+          "emotion": "angry",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "farha",
+          "text": "উফ্‌, আম্মু সবসময় না বলে!",
+          "emotion": "sad",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "বৃষ্টিটা শুধু আমাকে ডাকছে, আর আমি যেতে পারছি না।",
+          "emotion": "sad",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "babu",
+        "farha"
+      ],
+      "lines": [
+        {
+          "speaker": "babu",
+          "text": "ফারহা, দেখো আমি কী এনেছি! বড় একটা ছাতা!",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "আরে বাবা! এটা দিয়ে তো আমরা সবাই বারান্দায় দাঁড়াতে পারব!",
+          "emotion": "surprised",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "ammu",
+        "farha",
+        "babu"
+      ],
+      "lines": [
+        {
+          "speaker": "ammu",
+          "text": "ঠিক আছে, শুধু বারান্দায়। বাইরে পা দিলেই ঘরে।",
+          "emotion": "neutral",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "কথা দিলাম আম্মু! আমরা শুধু বৃষ্টি দেখব।",
+          "emotion": "happy",
+          "clip": null
+        }
+      ]
+    },
+    {
+      "background": "auto",
+      "on_stage": [
+        "farha",
+        "babu"
+      ],
+      "lines": [
+        {
+          "speaker": "babu",
+          "text": "ফারহা, বৃষ্টির শব্দটা কী সুন্দর, তাই না?",
+          "emotion": "happy",
+          "clip": null
+        },
+        {
+          "speaker": "farha",
+          "text": "হ্যাঁ বাবু, আজকের দিনটা সবচেয়ে ভালো দিন।",
+          "emotion": "happy",
+          "clip": null
+        }
+      ]
+    }
+  ]
+}
