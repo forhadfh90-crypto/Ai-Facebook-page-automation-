@@ -1,0 +1,20 @@
+[
+  {
+    "slot_key": "2026-12-21_evening",
+    "kind": "video",
+    "title": "ফারহার হারিয়ে যাওয়া তারা",
+    "episode_no": 1,
+    "source": "gemini:gemini-3.5-flash",
+    "voice": [
+      "edge_tts"
+    ],
+    "file": "2026-12-21_evening_ep1.mp4",
+    "dry": false,
+    "seconds": 40.6,
+    "ok": true,
+    "method": "reel",
+    "id": "1191628593519299",
+    "errors": [],
+    "at": "2026-12-21T19:57:50+06:00"
+  }
+]
