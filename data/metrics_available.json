@@ -1,0 +1,12 @@
+{
+  "video": {
+    "post_video_avg_time_watched": true,
+    "post_video_view_time": true,
+    "blue_reels_play_count": true,
+    "fb_reels_total_plays": true,
+    "fb_reels_replay_count": true,
+    "post_video_followers": true,
+    "post_video_social_actions": true
+  },
+  "checked": "2026-12"
+}
