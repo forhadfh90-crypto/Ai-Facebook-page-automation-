@@ -104,3 +104,17 @@ def slugify(s: str) -> str:
 def die(msg: str, code: int = 1):
     log("❌ " + msg)
     sys.exit(code)
+
+
+# ------------------------------------------------------- নিয়ন্ত্রণ (pause) ----
+CONTROL = DATA / "control.json"
+
+
+def is_paused() -> bool:
+    return bool(read_json(CONTROL, {}).get("paused"))
+
+
+def set_paused(v: bool) -> None:
+    c = read_json(CONTROL, {})
+    c["paused"] = bool(v)
+    write_json(CONTROL, c)

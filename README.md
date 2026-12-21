@@ -130,3 +130,43 @@ Actions → **daily-post** → Run workflow → mode: `dry-run`। শেষে 
 ## ৯. পরে বাড়ানোর জায়গা
 বাজেট হলে `src/render.py` এর `render_video` এর আগে একটি "AI ভিডিও ক্লিপ" ধাপ (Veo/Kling/Wan) জুড়ে মাঝে মাঝে সিনেমাটিক
 দৃশ্য আনা যাবে। বাকি সব (স্ক্রিপ্ট, ভয়েস, পোস্ট, ইনসাইটস) একই থাকবে।
+
+
+---
+
+## 📲 Telegram দিয়ে নিয়ন্ত্রণ (ফোন থেকেই সেটআপ)
+
+বট কী করে: আপনার পাঠানো ভিডিও/ছবি জমা নেয়, ক্যাপশন না দিলে AI লেখে, কমান্ড মানে, পোস্টের ফলাফল ও ব্যর্থতা জানায়।
+**সীমা:** Telegram বট ২০ MB এর বেশি ফাইল নামাতে পারে না। বড় ভিডিও আগে ছোট করে (ফোনের কম্প্রেস অ্যাপ) পাঠান।
+
+### ধাপ ১: বট বানান
+1. Telegram এ `@BotFather` খুঁজে `/newbot` পাঠান। নাম ও ইউজারনেম (শেষে `bot`) দিন।
+2. যে **টোকেন** দেবে সেটা কপি করুন। এটা পাসওয়ার্ডের মতো, কাউকে দেবেন না।
+3. GitHub রিপো → Settings → Secrets and variables → Actions → New secret: নাম `TELEGRAM_BOT_TOKEN`, মান ওই টোকেন।
+
+### ধাপ ২: ফ্রি Cloudflare Worker (মেসেজ GitHub এ পৌঁছানোর সেতু)
+1. cloudflare.com এ ফ্রি অ্যাকাউন্ট → Workers & Pages → Create → "Hello World" Worker → Deploy → Edit code।
+2. `worker/telegram-webhook.js` এর পুরো কোড পেস্ট করে Deploy।
+3. Worker → Settings → Variables and Secrets এ যোগ করুন: `TG_SECRET` (নিজের বানানো যেকোনো গোপন শব্দ, ইংরেজি অক্ষর/সংখ্যা),
+   `GH_TOKEN` (নিচে), `GH_REPO` = `forhadfh90-crypto/Ai-Facebook-page-automation-`।
+4. `GH_TOKEN` বানানো: GitHub → Settings → Developer settings → Fine-grained tokens → শুধু এই রিপো, Permissions → Contents: Read and write।
+5. Webhook জুড়ুন: ফোনের ব্রাউজারে এই লিংক খুলুন (বন্ধনীর জায়গায় নিজের মান):
+   `https://api.telegram.org/bot<টোকেন>/setWebhook?url=<Worker এর লিংক>&secret_token=<TG_SECRET>`
+   `{"ok":true...}` এলে হয়েছে।
+
+### ধাপ ৩: নিজের আইডি জোড়া
+1. বটকে `/start` পাঠান। (Actions → telegram এ একটা রান চলবে, ১ মিনিটের মধ্যে বট আপনার আইডি জানাবে।)
+2. সেই সংখ্যা Secret `TG_OWNER_ID` এ বসান। (ঐচ্ছিক: Worker এর `TG_OWNER_ID` ভ্যারিয়েবলেও।) এরপর শুধু আপনার মেসেজই মানা হবে।
+3. আবার `/start` দিলে কমান্ডের তালিকা আসবে।
+
+### বিকল্প পথ (Worker ঝামেলা করলে)
+Actions → telegram → Run workflow চাপলে জমে থাকা মেসেজ তুলে আনে (webhook চালু থাকলে এই পথ চলে না;
+তখন `…/deleteWebhook` লিংক খুলুন)। `telegram.yml` এর `schedule` এর # তুললে প্রতি ৩০ মিনিটে নিজে চলবে, তবে Actions মিনিট খরচ হয়।
+
+### কমান্ড ও পাঠানো
+`/status` `/report` `/check` `/idea …` `/postnow [video|image]` `/dryrun` `/pause` `/resume`।
+ভিডিও পাঠালে পরের স্লটে পোস্ট; ছবি + ক্যাপশন `char farha happy` (File হিসেবে) দিলে চরিত্রের ছবি।
+
+### ⚠ যা পরীক্ষা হয়নি
+Telegram, Cloudflare, GitHub dispatch ও Gemini ক্যাপশন আসল key/নেটওয়ার্ক দিয়ে পরীক্ষা করা হয়নি। যুক্তি নকল (mock) দিয়ে পরীক্ষা হয়েছে।
+ম্যানুয়াল ফাইল পোস্ট (বা park) হলে inbox থেকে মুছে যায়; park হলে ফাইল `ready_to_post` Artifact এ ৩ দিন থাকে।

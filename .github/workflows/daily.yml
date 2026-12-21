@@ -47,6 +47,8 @@ jobs:
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
       FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -83,6 +85,10 @@ jobs:
           if [ "${{ github.event.inputs.kind }}" = "image" ]; then ARGS="$ARGS --kind image"; fi
           if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           python -m src.main run $ARGS
+
+      - name: ব্যর্থ হলে Telegram এ জানাই
+        if: failure()
+        run: python -m src.telegram_bot notify "❌ আজকের পোস্ট ব্যর্থ হয়েছে। বিস্তারিত: GitHub → Actions → daily-post এর লাল রান।"
 
       - name: গল্পের স্মৃতি ও রেকর্ড সংরক্ষণ (repo তে commit)
         if: always()

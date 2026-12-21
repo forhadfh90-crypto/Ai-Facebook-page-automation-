@@ -13,8 +13,8 @@ import shutil
 import sys
 
 from . import post_facebook as fbpost
-from . import script_gen, story_state
-from .common import DATA, OUT, ROOT, ascii_digits, die, load_bible, load_config, log, now_local, read_json, write_json
+from . import caption_gen, script_gen, story_state, telegram_bot
+from .common import DATA, OUT, ROOT, ascii_digits, die, is_paused, load_bible, load_config, log, now_local, read_json, write_json
 from .render import render_image_post, render_video
 
 MANUAL = ROOT / "inbox" / "manual"
@@ -68,35 +68,48 @@ def auto_slot(cfg: dict) -> str:
 
 
 # ------------------------------------------------------------ ম্যানুয়াল ----
+VIDEO_EXT = (".mp4", ".mov")
+IMAGE_EXT = (".jpg", ".jpeg", ".png")
+
+
 def next_manual() -> pathlib.Path | None:
+    """inbox/manual/ এর সবচেয়ে পুরোনো ভিডিও বা ছবি। পাশে একই নামের .txt থাকলে সেটাই ক্যাপশন।"""
     if not MANUAL.exists():
         return None
-    vids = sorted(p for p in MANUAL.glob("*") if p.suffix.lower() in (".mp4", ".mov") and p.is_file())
-    return vids[0] if vids else None
+    files = sorted(p for p in MANUAL.glob("*") if p.is_file() and p.suffix.lower() in VIDEO_EXT + IMAGE_EXT)
+    return files[0] if files else None
 
 
-def run_manual(cfg: dict, video: pathlib.Path, slot_key: str, dry: bool) -> dict:
-    cap_file = video.with_suffix(".txt")
-    caption = cap_file.read_text(encoding="utf-8").strip() if cap_file.exists() else video.stem.replace("_", " ")
-    tags = " ".join(cfg["facebook"].get("default_hashtags", []))
+def run_manual(cfg: dict, bible: dict, media: pathlib.Path, slot_key: str, dry: bool) -> dict:
+    kind = "image" if media.suffix.lower() in IMAGE_EXT else "video"
+    cap_file = media.with_suffix(".txt")
+    title, how = media.stem.replace("_", " "), "filename"
+    tags = list(cfg["facebook"].get("default_hashtags", []))
+    if cap_file.exists() and cap_file.read_text(encoding="utf-8").strip():
+        caption, how = cap_file.read_text(encoding="utf-8").strip(), "user"
+    else:
+        gen = caption_gen.caption_for(cfg, bible, media, kind)
+        if gen:
+            caption, title, how = gen["caption"], gen["title"] or title, "ai"
+            tags = gen["hashtags"] or tags
+        else:
+            caption = title
     disc = cfg["facebook"].get("disclosure_line", "")
-    text = "\n\n".join(x for x in (caption, tags) if x)
+    text = "\n\n".join(x for x in (caption, " ".join(tags), disc) if x)
     why = gate_text(cfg, text)
     if why:
-        raise RuntimeError(f"ম্যানুয়াল ভিডিওর ক্যাপশন আটকে গেছে: {why}")
-    entry = {"slot_key": slot_key, "kind": "manual", "file": video.name, "ok": False, "dry": dry}
+        raise RuntimeError(f"ম্যানুয়াল পোস্টের ক্যাপশন আটকে গেছে: {why}")
+    entry = {"slot_key": slot_key, "kind": f"manual_{kind}", "title": title, "caption_by": how,
+             "file": media.name, "dry": dry, "ok": False}
     if dry:
-        log(f"🧪 dry-run: ম্যানুয়াল ভিডিও '{video.name}' পোস্ট হতো। ক্যাপশন:\n{text}")
-        entry["ok"] = False
+        log(f"🧪 dry-run: ম্যানুয়াল {kind} '{media.name}' পোস্ট হতো। ক্যাপশন ({how}):\n{text}")
         return entry
-    res = fbpost.publish(cfg, "video", video, text, caption[:80], f"manual_{video.stem}")
+    res = fbpost.publish(cfg, kind, media, text, title[:80], f"manual_{media.stem}")
     entry.update(res)
-    if res["ok"]:
-        done = MANUAL / "done"
-        done.mkdir(exist_ok=True)
-        shutil.move(str(video), done / video.name)
-        if cap_file.exists():
-            shutil.move(str(cap_file), done / cap_file.name)
+    if res["ok"] or res["method"] == "park":
+        # সফল বা 'park' (ফাইল out/ready_to_post এ গেছে) হলে ইনবক্স থেকে সরাই; রিপোর বড় না করতে মুছে দিই
+        media.unlink(missing_ok=True)
+        cap_file.unlink(missing_ok=True)
     return entry
 
 
@@ -189,6 +202,9 @@ def main() -> None:
     slot_key = f"{now.date().isoformat()}_{slot}"
     log(f"▶ স্লট: {slot_key} | dry_run={dry} | সময়: {now:%Y-%m-%d %H:%M}")
 
+    if is_paused() and not args.force and not args.dry_run:
+        log("⏸  অটো-পোস্ট বন্ধ (data/control.json: paused). Telegram এ /resume দিন, অথবা --force")
+        return
     if not dry and not args.force and already_posted(slot_key):
         log("⏭  এই স্লটে আজ আগেই পোস্ট হয়েছে; বাদ (জোর করতে --force)")
         return
@@ -201,7 +217,7 @@ def main() -> None:
     st = story_state.load_state()
     manual = None if args.kind else next_manual()
     if manual:
-        entry = run_manual(cfg, manual, slot_key, dry)
+        entry = run_manual(cfg, bible, manual, slot_key, dry)
     else:
         kind = args.kind
         if not kind:
@@ -215,8 +231,23 @@ def main() -> None:
         log_post(entry)
     write_json(OUT / "last_run.json", entry)
     log(f"🏁 শেষ: {entry}")
+    telegram_bot.notify(report_line(entry, dry))
     if not dry and not entry.get("ok") and entry.get("method") != "park":
         sys.exit(2)  # ব্যর্থ হলে workflow লাল হবে ⇒ GitHub আপনাকে ইমেইলে জানাবে
+
+
+def report_line(entry: dict, dry: bool) -> str:
+    kind = {"video": "ভিডিও", "image": "ছবি", "manual_video": "ম্যানুয়াল ভিডিও", "manual_image": "ম্যানুয়াল ছবি"}.get(
+        entry.get("kind"), entry.get("kind", ""))
+    name = entry.get("title") or entry.get("quote") or entry.get("file", "")
+    if dry:
+        return f"🧪 ড্রাই-রান ঠিক আছে ({kind}): {name}\nপোস্ট হয়নি।"
+    if entry.get("ok"):
+        return f"✅ পোস্ট হয়েছে ({kind}, {entry.get('method', '')}): {name}\nid: {entry.get('id', '')}"
+    if entry.get("method") == "park":
+        return (f"📦 ফেসবুকে পোস্ট যায়নি, ফাইল 'ready_to_post' এ রাখা হয়েছে ({kind}): {name}\n"
+                f"কারণ: {'; '.join(entry.get('errors') or [])[:300]}")
+    return f"❌ ব্যর্থ ({kind}): {name}\n{'; '.join(entry.get('errors') or [])[:300]}"
 
 
 def slot_prefers_image(cfg: dict, slot: str, now: dt.datetime) -> bool:

@@ -1,0 +1,67 @@
+name: telegram
+
+# মেসেজ আসার তিনটি পথ (একটা ব্যর্থ হলে অন্যটা):
+#  1) repository_dispatch: Cloudflare Worker (worker/telegram-webhook.js) পাঠায়। দ্রুত, প্রস্তাবিত।
+#  2) workflow_dispatch: Actions ট্যাব থেকে হাতে "Run workflow" চাপলে জমে থাকা মেসেজ তুলে আনে (poll)।
+#  3) schedule: নিচের লাইনের # তুলে দিলে প্রতি ৩০ মিনিটে poll (Actions মিনিট খরচ হয়)। webhook চালু থাকলে poll চলে না।
+on:
+  repository_dispatch:
+    types: [telegram]
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "*/30 * * * *"
+
+concurrency:
+  group: telegram
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Dhaka
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TG_UPDATE: ${{ toJson(github.event.client_payload.update) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: মেসেজ সামলাও
+        run: |
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            python -m src.telegram_bot handle
+          else
+            python -m src.telegram_bot poll
+          fi
+
+      - name: চরিত্রের ছবি এলে ব্যাকগ্রাউন্ড মুছি
+        run: |
+          if [ -n "$(git status --porcelain characters/_raw)" ]; then
+            python -m tools.prepare_characters
+          fi
+
+      - name: সংরক্ষণ (repo তে commit)
+        if: always()
+        run: |
+          git config user.name "page-bot"
+          git config user.email "page-bot@users.noreply.github.com"
+          git add story data inbox characters 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "bot: telegram input"
+            for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 5; done
+          fi
