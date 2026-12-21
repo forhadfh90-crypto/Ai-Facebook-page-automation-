@@ -88,7 +88,8 @@ jobs:
 
       - name: ব্যর্থ হলে Telegram এ জানাই
         if: failure()
-        run: python -m src.telegram_bot notify "❌ আজকের পোস্ট ব্যর্থ হয়েছে। বিস্তারিত: GitHub → Actions → daily-post এর লাল রান।"
+        run: |
+          python -m src.telegram_bot notify "❌ আজকের পোস্ট ব্যর্থ হয়েছে। বিস্তারিত: GitHub → Actions → daily-post এর লাল রান।"
 
       - name: গল্পের স্মৃতি ও রেকর্ড সংরক্ষণ (repo তে commit)
         if: always()
