@@ -25,9 +25,9 @@
    "props": [
     {
      "name": "bus",
-     "x": 0.72,
-     "y": 0.64,
-     "h": 0.2
+     "x": 0.7,
+     "y": 0.6,
+     "h": 0.17
     }
    ],
    "lines": [
@@ -244,12 +244,6 @@
     }
    ],
    "props": [
-    {
-     "name": "lantern",
-     "x": 0.5,
-     "y": 0.72,
-     "h": 0.12
-    },
     {
      "name": "trunk",
      "x": 0.3,
@@ -556,26 +550,26 @@
    "cast": [
     {
      "id": "rahim",
-     "pos": "left",
+     "pos": 0.16,
      "emotion": "happy"
     },
     {
      "id": "dadi",
-     "pos": "center",
+     "pos": 0.36,
      "emotion": "happy"
     },
     {
      "id": "minu",
-     "pos": "right",
+     "pos": 0.56,
      "emotion": "happy"
     }
    ],
    "props": [
     {
      "name": "shop",
-     "x": 0.5,
-     "y": 0.5,
-     "h": 0.2
+     "x": 0.8,
+     "y": 0.68,
+     "h": 0.3
     }
    ],
    "lines": [
