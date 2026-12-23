@@ -70,6 +70,34 @@ def notify(text: str) -> bool:
         return False
 
 
+def send_video(path: pathlib.Path, caption: str = "") -> bool:
+    """মালিককে ভিডিও পাঠায় (বট-সীমা ~৫০MB; বড় হলে ছোট করে)। ব্যর্থ হলে false।"""
+    chat, tok = secret("TG_OWNER_ID"), secret("TELEGRAM_BOT_TOKEN")
+    if not (chat and tok and path.exists()):
+        return False
+    import subprocess  # noqa: PLC0415
+    send_path = path
+    limit = 48 * 1024 * 1024
+    if path.stat().st_size > limit:
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                                   capture_output=True, text=True).stdout.strip() or 180)
+        kbps = int(limit * 8 / 1000 / max(dur, 1) * 0.85) - 96
+        send_path = path.with_name(path.stem + "_tg.mp4")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-c:v", "libx264", "-b:v", f"{kbps}k",
+                        "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(send_path)], check=True)
+    try:
+        with open(send_path, "rb") as f:
+            r = requests.post(f"{API}/bot{tok}/sendVideo", data={"chat_id": chat, "caption": caption[:1000],
+                              "supports_streaming": "true"}, files={"video": f}, timeout=600)
+        ok = r.status_code == 200 and r.json().get("ok")
+        if not ok:
+            log(f"sendVideo ব্যর্থ: {r.text[:200]}")
+        return bool(ok)
+    except Exception as e:  # noqa: BLE001
+        log(f"sendVideo ব্যর্থ: {str(e)[:150]}")
+        return False
+
+
 def download(file_id: str, dest: pathlib.Path) -> None:
     info = call("getFile", file_id=file_id)  # ২০ MB এর বেশি হলে এখানে "file is too big" আসে
     tok = secret("TELEGRAM_BOT_TOKEN")
@@ -83,6 +111,23 @@ def download(file_id: str, dest: pathlib.Path) -> None:
 
 
 # --------------------------------------------------------------- GitHub ----
+def dispatch_story(script: str, post: bool) -> None:
+    repo, tok = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
+    if not (repo and tok):
+        raise TgError("এই কমান্ড শুধু GitHub Actions এর ভেতরে চলে")
+    r = requests.post(
+        f"https://api.github.com/repos/{repo}/actions/workflows/story.yml/dispatches",
+        headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"},
+        json={"ref": os.environ.get("GITHUB_REF_NAME") or "main",
+              "inputs": {"script": script, "post": "true" if post else "false"}}, timeout=60)
+    if r.status_code != 204:
+        raise TgError(f"workflow চালু করা যায়নি: HTTP {r.status_code} {r.text[:150]}")
+
+
+def list_scripts() -> list[str]:
+    return sorted(p.stem for p in (STORY / "scripts").glob("*.json"))
+
+
 def dispatch_daily(mode: str, kind: str = "auto") -> None:
     repo, tok = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
     if not (repo and tok):
@@ -178,6 +223,9 @@ HELP = """🤖 কমান্ড
 /postnow — এখনই একটা পোস্ট (সত্যিকারের)
 /postnow video বা /postnow image
 /dryrun — পোস্ট না করে পরীক্ষা
+/stories — গল্পের তালিকা
+/preview [নাম] — ৩ মিনিটের গল্প-ভিডিও বানিয়ে শুধু আপনাকে পাঠাবে (পোস্ট হবে না)
+/publish [নাম] — গল্প-ভিডিও বানিয়ে ফেসবুকে পোস্ট
 /pause — অটো-পোস্ট বন্ধ
 /resume — আবার চালু
 
@@ -185,6 +233,8 @@ HELP = """🤖 কমান্ড
 • ভিডিও (≤২০MB): পরের স্লটে পোস্ট হবে। ক্যাপশন না দিলে AI লিখবে
 • ছবি + ক্যাপশন: ছবির পোস্ট
 • ছবি ফাইল হিসেবে (Attach → File) + ক্যাপশন "char farha happy": চরিত্রের ছবি
+• ক্যাপশন "bg village_day": ব্যাকগ্রাউন্ড; "prop bus": জিনিস (সাদা/সমান ব্যাকগ্রাউন্ডে)
+• ক্যাপশন "logo": পেজের লোগো
 • লম্বা লেখা (৪০+ অক্ষর): গল্পের আইডিয়া হিসেবে জমা"""
 
 ALIASES = {"স্ট্যাটাস": "status", "রিপোর্ট": "report", "থামাও": "pause", "চালু": "resume", "পরীক্ষা": "check"}
@@ -232,6 +282,16 @@ def handle_command(cmd: str, arg: str) -> str:
             return "লিখুন: /idea ফারহা ও আম্মুর বৃষ্টির দিনের গল্প"
         add_idea(arg)
         return "💡 আইডিয়া জমা হয়েছে; পরের উপযুক্ত পর্বে ব্যবহার হবে।"
+    if cmd in ("preview", "publish"):
+        names = list_scripts()
+        name = arg.strip() or (names[-1] if names else "")
+        if name not in names:
+            return f"গল্প '{name}' নেই। আছে: {', '.join(names) or 'কিছু নেই'}"
+        dispatch_story(name, cmd == "publish")
+        return (f"🎬 '{name}' বানানো শুরু করেছি। ৫-১০ মিনিটে ভিডিও এই চ্যাটে আসবে; ফেসবুকে যাবে না।" if cmd == "preview"
+                else f"🚀 '{name}' বানিয়ে ফেসবুকে পোস্ট করছি। শেষ হলে জানাব।")
+    if cmd == "stories":
+        return "গল্পের তালিকা:\n" + "\n".join(f"• {n}" for n in list_scripts())
     if cmd in ("postnow", "dryrun"):
         kind = arg.strip().lower() if arg.strip().lower() in ("video", "image") else "auto"
         dispatch_daily("live" if cmd == "postnow" else "dry-run", kind)
@@ -273,6 +333,21 @@ def handle_media(msg: dict, caption: str) -> str:
         download(file_id, dest)
         warn = "\n⚠ এটা ছবি হিসেবে এসেছে, Telegram মান কমিয়েছে। ভালো মানের জন্য File হিসেবে পাঠান।" if is_photo else ""
         return f"🧍 {who}/{emo} জমা হয়েছে; স্বচ্ছ ব্যাকগ্রাউন্ডের ছবি এখনই বানানো হচ্ছে।{warn}"
+
+    km = re.match(r"^\s*(bg|background|ব্যাকগ্রাউন্ড|prop|জিনিস|logo|লোগো)\s*([A-Za-z0-9_]*)\s*$", caption or "", re.I)
+    if kind == "image" and km:
+        what, nm = km.group(1).lower(), km.group(2).lower()
+        warn = "\n⚠ ছবি হিসেবে এসেছে, মান কমেছে। File হিসেবে পাঠান।" if is_photo else ""
+        if what in ("logo", "লোগো"):
+            download(file_id, ROOT / "assets" / "_raw_logo" / f"logo{ext}")
+            return f"🏷 লোগো জমা হয়েছে।{warn}"
+        if not nm:
+            return "নাম দিন, যেমন: bg village_road_day বা prop bus"
+        if what in ("bg", "background", "ব্যাকগ্রাউন্ড"):
+            download(file_id, ROOT / "backgrounds" / f"{nm}{ext}")
+            return f"🏞 ব্যাকগ্রাউন্ড '{nm}' জমা হয়েছে।{warn}"
+        download(file_id, ROOT / "props" / "_raw" / f"{nm}{ext}")
+        return f"🧰 জিনিস '{nm}' জমা হয়েছে; স্বচ্ছ ব্যাকগ্রাউন্ড বানানো হচ্ছে।{warn}"
 
     MANUAL.mkdir(parents=True, exist_ok=True)
     dest = MANUAL / f"tg_{dt.datetime.now():%Y%m%d_%H%M%S}_{mid}{ext}"

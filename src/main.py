@@ -16,6 +16,7 @@ from . import post_facebook as fbpost
 from . import caption_gen, script_gen, story_state, telegram_bot
 from .common import DATA, OUT, ROOT, ascii_digits, die, is_paused, load_bible, load_config, log, now_local, read_json, write_json
 from .render import render_image_post, render_video
+from .scene_render import render_story
 
 MANUAL = ROOT / "inbox" / "manual"
 POSTS_LOG = DATA / "posts.json"
@@ -152,6 +153,46 @@ def run_video(cfg: dict, bible: dict, st: dict, slot_key: str, dry: bool) -> dic
     return entry
 
 
+# ------------------------------------------------------- গল্প-ভিডিও (৩ মিনিট) ----
+def run_story(cfg: dict, bible: dict, name: str, post: bool) -> dict:
+    import json  # noqa: PLC0415
+    f = ROOT / "story" / "scripts" / f"{name}.json"
+    if not f.exists():
+        die(f"গল্পের ফাইল নেই: {f}")
+    script = json.loads(f.read_text(encoding="utf-8"))
+    dialogue = " ".join(l["text"] for sc in script["scenes"] for l in sc["lines"])
+    why = gate_text(cfg, dialogue, script.get("title", ""), script.get("caption", ""))
+    if why:
+        die(f"গল্প গেট পার হয়নি: {why}")
+    OUT.mkdir(exist_ok=True)
+    video = OUT / f"story_{name}.mp4"
+    info = render_story(cfg, bible, script, video, OUT / "work" / f"story_{name}")
+    sv = {**cfg["video"], **(cfg.get("story_video") or {})}
+    note = ""
+    if info["seconds"] < sv["min_seconds"] or info["seconds"] > sv["max_seconds"] + 5:
+        note = f"⚠ দৈর্ঘ্য {info['seconds']:.0f}s (প্রত্যাশিত {sv['min_seconds']}–{sv['max_seconds']}s)"
+        log(note)
+    text = fbpost.build_description(script, cfg)
+    tail = "পোস্ট হচ্ছে..." if post else f"এটা প্রিভিউ; ফেসবুকে যায়নি। ঠিক থাকলে /publish {name}"
+    cap = (f"🎬 {script.get('title', name)} | {info['seconds']:.0f}s | {info['size_mb']:.1f}MB | ভয়েস: "
+           f"{', '.join(info['voice_providers'])}\n{note}\n{tail}")
+    sent = telegram_bot.send_video(video, cap.strip())
+    entry = {"slot_key": f"story_{name}", "kind": "video", "title": script.get("title", name), "file": video.name,
+             "seconds": round(info["seconds"], 1), "voice": info["voice_providers"], "dry": not post, "ok": False,
+             "telegram_sent": sent}
+    if post:
+        res = fbpost.publish(cfg, "video", video, text, script.get("title", name), f"story_{name}")
+        entry.update(res)
+        entry["at"] = now_local(cfg).isoformat(timespec="seconds")
+        log_post(entry)
+        telegram_bot.notify(report_line(entry, False))
+        if not entry.get("ok") and entry.get("method") != "park":
+            sys.exit(2)
+    elif not sent:
+        telegram_bot.notify("🎬 প্রিভিউ তৈরি হয়েছে, কিন্তু Telegram এ পাঠানো যায়নি। GitHub → Actions → রান → Artifacts থেকে নামান।")
+    return entry
+
+
 # ------------------------------------------------------------------ ছবি ----
 def run_image(cfg: dict, bible: dict, st: dict, slot_key: str, dry: bool) -> dict:
     spec = script_gen.generate_image_post(cfg, bible, st)
@@ -191,9 +232,15 @@ def main() -> None:
     r.add_argument("--live", action="store_true", help="config এ dry_run: true থাকলেও এবার সত্যিই পোস্ট")
     r.add_argument("--force", action="store_true", help="আজকের এই স্লট আগেই পোস্ট হয়ে থাকলেও চালাও")
     r.add_argument("--kind", choices=["video", "image"], default=None)
+    st_ = sub.add_parser("story")
+    st_.add_argument("--name", required=True, help="story/scripts/<নাম>.json")
+    st_.add_argument("--post", action="store_true", help="ফেসবুকে পোস্ট করো (না দিলে শুধু প্রিভিউ)")
     args = ap.parse_args()
 
     cfg, bible = load_config(), load_bible()
+    if args.cmd == "story":
+        run_story(cfg, bible, args.name, args.post)
+        return
     dry = True if args.dry_run else (False if args.live else bool(cfg.get("dry_run", True)))
     slot = auto_slot(cfg) if args.slot == "auto" else args.slot
     if slot not in cfg["slots"]:

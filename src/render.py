@@ -182,7 +182,7 @@ class Sprites:
         if im is None:
             c = self.bible["characters"][cid]
             im = placeholder_sprite(c.get("color", "#888888"), emotion, mouth, bool(c.get("glasses")),
-                                    female=(cid != "babu"))
+                                    female=(c.get("gender", "m" if cid == "babu" else "f") != "m"))
         self._raw[key] = im
         return im
 

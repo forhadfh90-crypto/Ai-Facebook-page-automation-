@@ -1,0 +1,600 @@
+{
+ "title": "দাদির সিন্দুক",
+ "caption": "সবাই ভাবত দাদির সিন্দুকে সোনা আছে। সিন্দুক খুলতেই যা বেরোল, তা কেউ ভাবেনি। 🥹\n\nগল্পটা শেষ পর্যন্ত দেখুন, আর আপনার দাদি-নানির কথা কমেন্টে লিখুন।",
+ "hashtags": [
+  "#গ্রামবাংলা",
+  "#গল্প",
+  "#মায়ের_ভালোবাসা",
+  "#দাদি",
+  "#reels"
+ ],
+ "end_text": "সমাপ্ত",
+ "scenes": [
+  {
+   "bg": "village_road_day",
+   "tint": "day",
+   "label": "সকাল ১০টা • গ্রামের বাসস্ট্যান্ড",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "left",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "name": "bus",
+     "x": 0.72,
+     "y": 0.64,
+     "h": 0.2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "দুই বছর পর রহিম ঢাকা থেকে গ্রামে ফিরেছে।"
+    },
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "কিন্তু ব্যাগে নেই উপহার। পকেটে নেই একটা টাকাও।"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "sad",
+     "text": "চাকরিটা গেছে। মাকে কীভাবে বলব?"
+    }
+   ]
+  },
+  {
+   "bg": "yard_day",
+   "tint": "day",
+   "label": "বাড়ির উঠান",
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "minu",
+     "pos": "left",
+     "emotion": "happy"
+    },
+    {
+     "id": "rahim",
+     "pos": "center",
+     "emotion": "neutral"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "name": "hen",
+     "x": 0.5,
+     "y": 0.78,
+     "h": 0.07
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "minu",
+     "emotion": "happy",
+     "text": "আব্বু! আব্বু এসেছে!"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "আমার বাপধন এসেছে রে!"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "happy",
+     "text": "আম্মা, ভালো আছো? সব ঠিক আছে।"
+    },
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "রহিম হাসল, কিন্তু সত্যিটা চেপে গেল।"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "দুপুর • ঘরের ভেতর",
+   "camera": "pan_r",
+   "cast": [
+    {
+     "id": "jorina",
+     "pos": "left",
+     "emotion": "surprised"
+    },
+    {
+     "id": "minu",
+     "pos": "center",
+     "emotion": "neutral"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "name": "trunk",
+     "x": 0.85,
+     "y": 0.72,
+     "h": 0.14,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "jorina",
+     "emotion": "surprised",
+     "text": "রহিম ঢাকায় কত কামাই করে! তোর মা তো সিন্দুকে সোনা জমায়!"
+    },
+    {
+     "speaker": "minu",
+     "emotion": "surprised",
+     "text": "সিন্দুকে সোনা? সত্যি দাদি?"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "angry",
+     "text": "চুপ কর জরিনা। বাজে কথা বলিস না।"
+    }
+   ]
+  },
+  {
+   "bg": "pond_dusk",
+   "tint": "dusk",
+   "label": "বিকেল • পুকুরঘাট",
+   "camera": "pan_r",
+   "cast": [
+    {
+     "id": "jorina",
+     "pos": "left",
+     "emotion": "happy"
+    },
+    {
+     "id": "minu",
+     "pos": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "খবরটা পুরো গ্রামে ছড়াতে সময় লাগল না।"
+    },
+    {
+     "speaker": "jorina",
+     "emotion": "happy",
+     "text": "শুনেছিস? রহিমের মায়ের সিন্দুকে নাকি এক কলস সোনা!"
+    },
+    {
+     "speaker": "minu",
+     "emotion": "neutral",
+     "text": "দাদি তো বলেন, সিন্দুকে মায়ের সম্পদ আছে।"
+    },
+    {
+     "speaker": "jorina",
+     "emotion": "surprised",
+     "text": "ওই তো! মায়ের সম্পদ মানেই সোনা!"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "সন্ধ্যার আগে",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "center",
+     "emotion": "sad"
+    }
+   ],
+   "props": [
+    {
+     "name": "trunk",
+     "x": 0.8,
+     "y": 0.72,
+     "h": 0.14,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "ছোটবেলা থেকে রহিম সিন্দুকটা দেখছে। মাকে কোনোদিন খুলতে দেখেনি।"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "sad",
+     "text": "ওই সোনা দিয়ে একটা দোকান দেওয়া যেত। কিন্তু মায়ের কাছে চাইব কোন মুখে?"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_night",
+   "tint": "night",
+   "label": "মাঝরাত",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "dadi",
+     "pos": "left",
+     "emotion": "sad"
+    },
+    {
+     "id": "rahim",
+     "pos": "far_right",
+     "emotion": "surprised",
+     "size": 0.8
+    }
+   ],
+   "props": [
+    {
+     "name": "lantern",
+     "x": 0.5,
+     "y": 0.72,
+     "h": 0.12
+    },
+    {
+     "name": "trunk",
+     "x": 0.3,
+     "y": 0.72,
+     "h": 0.12,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "মাঝরাতে রহিম দেখল, মা সিন্দুকের সামনে চুপচাপ বসে আছেন।"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "sad",
+     "text": "ছেলেটা মুখ ফুটে কিছু বলে না। মায়ের মন তো সব বোঝে।"
+    }
+   ]
+  },
+  {
+   "bg": "yard_day",
+   "tint": "day",
+   "label": "পরদিন ভোর • উঠান",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "minu",
+     "pos": "left",
+     "emotion": "neutral"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "name": "hen",
+     "x": 0.5,
+     "y": 0.8,
+     "h": 0.07
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "dadi",
+     "emotion": "neutral",
+     "text": "মিনু, আজ ডিমগুলো হাটে বেচতে যাব।"
+    },
+    {
+     "speaker": "minu",
+     "emotion": "neutral",
+     "text": "দাদি, তুমি রোজ শুধু সবজি ভর্তা খাও কেন? মাছ খাও না?"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "মাছ ভালো লাগে না রে। পেট ভরা থাকে।"
+    },
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "দাদি মিথ্যা বললেন। কিন্তু মিনু তখন বুঝল না।"
+    }
+   ]
+  },
+  {
+   "bg": "yard_day",
+   "tint": "day",
+   "label": "দুপুর • উঠান",
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "left",
+     "emotion": "sad"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "speaker": "rahim",
+     "emotion": "sad",
+     "text": "আম্মা, একটা কথা বলার ছিল।"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "neutral",
+     "text": "জানি রে বাপ। চাকরিটা নেই, তাই না?"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "surprised",
+     "text": "তুমি! তুমি কীভাবে জানলে?"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "আমি তোর মা। আয়, আজ সিন্দুক খুলি।"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "সিন্দুক খোলার সময়",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "jorina",
+     "pos": "far_left",
+     "emotion": "surprised"
+    },
+    {
+     "id": "minu",
+     "pos": "left",
+     "emotion": "surprised"
+    },
+    {
+     "id": "rahim",
+     "pos": "center",
+     "emotion": "neutral"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "neutral"
+    }
+   ],
+   "props": [
+    {
+     "name": "trunk",
+     "x": 0.5,
+     "y": 0.8,
+     "h": 0.16,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "দাদি তালা খুললেন। সবাই দম বন্ধ করে তাকিয়ে আছে।"
+    },
+    {
+     "speaker": "jorina",
+     "emotion": "surprised",
+     "text": "সোনা! এবার দেখব সোনা!"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "সিন্দুকের ভেতর",
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "left",
+     "emotion": "surprised"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "name": "trunk_open",
+     "x": 0.5,
+     "y": 0.82,
+     "h": 0.2,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "ভেতরে সোনা নেই। আছে সাদা কাপড়ে মোড়ানো টাকার গোছা।"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "তোর পাঠানো প্রতিটা টাকা, বাপ। একটাও খরচ করিনি।"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "surprised",
+     "text": "তাহলে তুমি এতদিন কী খেয়ে বেঁচেছ?"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "উঠানের সবজি আর হাঁসের ডিম বেচে। মায়ের চলে যায় রে।"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "",
+   "camera": "push",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "left",
+     "emotion": "sad"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "name": "notebook",
+     "x": 0.5,
+     "y": 0.8,
+     "h": 0.1,
+     "layer": "front"
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "এই খাতায় সব হিসাব লেখা আছে। কোন মাসে কত পাঠিয়েছিস, সব।"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "তোর নিজের দোকানের জন্য জমিয়েছি। সোনা দিয়ে কী হবে বল?"
+    },
+    {
+     "speaker": "rahim",
+     "emotion": "sad",
+     "text": "আম্মা... আমি তোমাকে ভুল বুঝেছিলাম।"
+    },
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "রহিমের চোখে জল। মায়ের চোখেও।"
+    }
+   ]
+  },
+  {
+   "bg": "house_inside_day",
+   "tint": "day",
+   "label": "",
+   "camera": "pan_l",
+   "cast": [
+    {
+     "id": "jorina",
+     "pos": "left",
+     "emotion": "sad"
+    },
+    {
+     "id": "dadi",
+     "pos": "right",
+     "emotion": "angry"
+    }
+   ],
+   "props": [],
+   "lines": [
+    {
+     "speaker": "jorina",
+     "emotion": "sad",
+     "text": "আমি তো ভেবেছিলাম সত্যিই সোনা..."
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "happy",
+     "text": "সোনাই তো রে। ছেলের কষ্টের সোনা।"
+    },
+    {
+     "speaker": "dadi",
+     "emotion": "angry",
+     "text": "আর শোন, গুজব রটালি, এবার আমার দুই কেজি চাল ফেরত দে!"
+    },
+    {
+     "speaker": "jorina",
+     "emotion": "surprised",
+     "text": "ওমা! সেটাও মনে আছে!"
+    }
+   ]
+  },
+  {
+   "bg": "village_road_day",
+   "tint": "dusk",
+   "label": "এক মাস পর",
+   "camera": "pull",
+   "cast": [
+    {
+     "id": "rahim",
+     "pos": "left",
+     "emotion": "happy"
+    },
+    {
+     "id": "dadi",
+     "pos": "center",
+     "emotion": "happy"
+    },
+    {
+     "id": "minu",
+     "pos": "right",
+     "emotion": "happy"
+    }
+   ],
+   "props": [
+    {
+     "name": "shop",
+     "x": 0.5,
+     "y": 0.5,
+     "h": 0.2
+    }
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "গ্রামের মোড়ে খুলল নতুন দোকান। নাম, দাদির সিন্দুক স্টোর।"
+    },
+    {
+     "speaker": "minu",
+     "emotion": "happy",
+     "text": "আব্বু, দাদির সিন্দুকই সবচেয়ে দামি সোনা!"
+    },
+    {
+     "speaker": "narrator",
+     "kind": "narr",
+     "text": "মায়ের ভালোবাসা কোনো সিন্দুকে আটকে থাকে না।"
+    }
+   ]
+  }
+ ]
+}

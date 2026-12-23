@@ -53,6 +53,22 @@ def main() -> None:
             cutout(Image.open(f), args.tol).save(dst)
             print(f"✔ {cdir.name}/{f.name} → {dst.relative_to(ROOT)}")
             n += 1
+    # জিনিসপত্র: props/_raw/<নাম>.png → props/<নাম>.png (স্বচ্ছ)
+    praw = ROOT / "props" / "_raw"
+    for f in sorted(praw.glob("*")) if praw.exists() else []:
+        if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            dst = ROOT / "props" / (f.stem + ".png")
+            cutout(Image.open(f), args.tol).save(dst)
+            print(f"✔ props/{f.name} → {dst.relative_to(ROOT)}")
+            n += 1
+    # লোগো: গোল/স্বচ্ছ না হলেও ব্যাকগ্রাউন্ড ছেঁটে assets/logo.png
+    for f in sorted((ROOT / "assets" / "_raw_logo").glob("logo.*")) if (ROOT / "assets" / "_raw_logo").exists() else []:
+        im = Image.open(f)
+        im = im.convert("RGBA") if im.mode == "RGBA" and im.getextrema()[3][0] < 255 else cutout(im, args.tol)
+        (ROOT / "assets").mkdir(exist_ok=True)
+        im.save(ROOT / "assets" / "logo.png")
+        print("✔ assets/logo.png")
+        n += 1
     print(f"মোট {n} টি ছবি প্রস্তুত" if n else "characters/_raw/<চরিত্র>/ এ কোনো ছবি নেই")
 
 

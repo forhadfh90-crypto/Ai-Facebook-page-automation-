@@ -170,3 +170,11 @@ Actions → telegram → Run workflow চাপলে জমে থাকা ম
 ### ⚠ যা পরীক্ষা হয়নি
 Telegram, Cloudflare, GitHub dispatch ও Gemini ক্যাপশন আসল key/নেটওয়ার্ক দিয়ে পরীক্ষা করা হয়নি। যুক্তি নকল (mock) দিয়ে পরীক্ষা হয়েছে।
 ম্যানুয়াল ফাইল পোস্ট (বা park) হলে inbox থেকে মুছে যায়; park হলে ফাইল `ready_to_post` Artifact এ ৩ দিন থাকে।
+
+
+## ৩ মিনিটের গল্প-ভিডিও (দৃশ্য-ভিত্তিক, ৯:১৬)
+- গল্প: `story/scripts/<নাম>.json` (দৃশ্য, চরিত্র, সংলাপ)। প্রথমটি: `dadir_sindhuk`
+- আর্ট কিট (ব্যাকগ্রাউন্ড, জিনিস, চরিত্র) বানানোর প্রম্পট: `ART_KIT.md`। ছবি না থাকলে সরল আঁকা ছবি বসে।
+- Telegram: `/stories` তালিকা, `/preview [নাম]` বানিয়ে শুধু আপনাকে পাঠাবে, `/publish [নাম]` বানিয়ে ফেসবুকে পোস্ট।
+- লোগো: `assets/logo.png` (Telegram এ ক্যাপশন `logo`); না থাকলে `config.yaml` এর `brand.badge_text`।
+- দৈর্ঘ্য: `story_video` অংশে (config) সীমা ঠিক করা আছে।

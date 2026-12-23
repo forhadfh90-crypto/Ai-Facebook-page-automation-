@@ -76,7 +76,7 @@ facebook:
   token_secret: "FB_PAGE_TOKEN"
   # reel -> সাধারণ ভিডিও -> (ব্যর্থ হলে) "ম্যানুয়াল পোস্টের জন্য রেডি" ফোল্ডারে রাখা
   post_order: ["reel", "video", "park"]
-  disclosure_line: "🤖 এই গল্পটি AI-এর সহায়তায় তৈরি।"   # খালি রাখলে লাইনটা যাবে না
+  disclosure_line: ""   # খালি = লাইন যাবে না (ফেসবুক AI লেবেল চাইলে পোস্টের সময় দিন)
   default_hashtags: ["#ফারহা", "#গল্প", "#পারিবারিক", "#reels"]
 
 # ---------- কোয়ালিটি গেট (পোস্টের আগে স্বয়ংক্রিয় যাচাই) ----------
@@ -101,3 +101,16 @@ insights:
     - "fb_reels_replay_count"
     - "post_video_followers"
     - "post_video_social_actions"
+
+# ---------- পেজের ব্র্যান্ড (প্রতি ভিডিওর কোণে) ----------
+# assets/logo.png রাখলে সেটাই বসবে; না থাকলে নিচের লেখা-ব্যাজ।
+brand:
+  badge_text: "Farha Real Story"
+
+# ---------- ৩ মিনিটের গল্প-ভিডিও (দৃশ্য-ভিত্তিক রেন্ডারার) ----------
+story_video:
+  min_seconds: 120
+  max_seconds: 215
+  end_card_seconds: 3.0
+  end_text: "সমাপ্ত"
+  line_pause_seconds: 0.35

@@ -1,0 +1,68 @@
+name: story-video
+
+# 3 মিনিটের গল্প-ভিডিও বানায়। post=false হলে শুধু আপনার Telegram এ পাঠায় (ফেসবুকে যায় না)।
+# Telegram থেকে: /preview [নাম]  (দেখার জন্য),  /publish [নাম]  (পোস্টের জন্য)
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "story/scripts/ এর ফাইলের নাম (.json ছাড়া)"
+        default: "dadir_sindhuk"
+      post:
+        description: "ফেসবুকে পোস্ট করবে? (false = শুধু প্রিভিউ)"
+        default: "false"
+
+concurrency:
+  group: story-video
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Dhaka
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_OWNER_ID: ${{ secrets.TG_OWNER_ID }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: সিস্টেম প্যাকেজ (ffmpeg, বাংলা ফন্ট)
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-core libraqm0 libfribidi0 libharfbuzz0b
+      - run: pip install -r requirements.txt
+      - name: ভিডিও বানাও
+        run: |
+          ARGS="--name ${{ github.event.inputs.script }}"
+          if [ "${{ github.event.inputs.post }}" = "true" ]; then ARGS="$ARGS --post"; fi
+          python -m src.main story $ARGS
+      - name: ব্যর্থ হলে Telegram এ জানাই
+        if: failure()
+        run: python -m src.telegram_bot notify "❌ গল্প-ভিডিও বানানো ব্যর্থ। GitHub → Actions → story-video এর লাল রান দেখুন।"
+      - name: রেকর্ড সংরক্ষণ
+        if: always()
+        run: |
+          git config user.name "page-bot"
+          git config user.email "page-bot@users.noreply.github.com"
+          git add data 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "bot: story post log"
+            for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 5; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: story-${{ github.run_id }}
+          path: out/story_*.mp4
+          retention-days: 3
+          if-no-files-found: ignore

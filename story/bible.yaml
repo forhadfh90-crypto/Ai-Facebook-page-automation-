@@ -41,6 +41,40 @@ characters:
       elevenlabs_voice_id: ""
     color: "#4EA8DE"
 
+  # ---------- গ্রামবাংলার গল্পের চরিত্র ----------
+  dadi:
+    display_name: "দাদি"
+    role: "রহিমের মা; গ্রামের বৃদ্ধা, কম কথা, সব বোঝেন"
+    gender: f
+    scale: 0.92
+    voice_provider_hint: {edge_tts: "bn-BD-NabanitaNeural", edge_pitch: "-18Hz", edge_rate: "-12%", elevenlabs_voice_id: ""}
+    color: "#9B7EBD"
+  rahim:
+    display_name: "রহিম"
+    role: "দাদির ছেলে, ঢাকায় চাকরি হারিয়ে গ্রামে ফিরেছে"
+    gender: m
+    voice_provider_hint: {edge_tts: "bn-BD-PradeepNeural", edge_pitch: "+4Hz", elevenlabs_voice_id: ""}
+    color: "#4EA8DE"
+  minu:
+    display_name: "মিনু"
+    role: "রহিমের ছোট মেয়ে, ৮ বছর, চঞ্চল"
+    gender: f
+    scale: 0.72
+    voice_provider_hint: {edge_tts: "bn-BD-NabanitaNeural", edge_pitch: "+28Hz", edge_rate: "+8%", elevenlabs_voice_id: ""}
+    color: "#FF8FB1"
+  jorina:
+    display_name: "জরিনা খালা"
+    role: "পড়শি, গুজব ছড়াতে ভালোবাসে, মনটা খারাপ না"
+    gender: f
+    voice_provider_hint: {edge_tts: "bn-BD-NabanitaNeural", edge_pitch: "+8Hz", edge_rate: "+12%", elevenlabs_voice_id: ""}
+    color: "#E8A33D"
+  narrator:
+    display_name: "কথক"
+    role: "গল্পের কথক (পর্দায় আসে না)"
+    gender: m
+    voice_provider_hint: {edge_tts: "bn-BD-PradeepNeural", edge_pitch: "-6Hz", edge_rate: "-4%", elevenlabs_voice_id: ""}
+    color: "#555555"
+
 # ---------- সিরিজ ----------
 series:
   - id: "ghor-songshar"

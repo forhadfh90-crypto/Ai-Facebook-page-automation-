@@ -98,11 +98,16 @@ def _edge_tts(cfg: dict, bible: dict, speaker: str, text: str, raw: pathlib.Path
         import edge_tts  # noqa: PLC0415
     except ImportError:
         return False
-    voice = (bible["characters"][speaker].get("voice_provider_hint", {}).get("edge_tts")
-             or cfg["tts"]["edge_tts"]["default_voice"])
+    hint = bible["characters"][speaker].get("voice_provider_hint", {})
+    voice = hint.get("edge_tts") or cfg["tts"]["edge_tts"]["default_voice"]
+    kw = {}
+    if hint.get("edge_rate"):
+        kw["rate"] = str(hint["edge_rate"])     # যেমন "+10%" বা "-12%"
+    if hint.get("edge_pitch"):
+        kw["pitch"] = str(hint["edge_pitch"])   # যেমন "+25Hz" বা "-15Hz"
 
     async def go():
-        await edge_tts.Communicate(text, voice).save(str(raw))
+        await edge_tts.Communicate(text, voice, **kw).save(str(raw))
 
     asyncio.run(go())
     return raw.exists() and raw.stat().st_size > 500

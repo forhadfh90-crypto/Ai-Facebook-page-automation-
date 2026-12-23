@@ -51,7 +51,7 @@ jobs:
 
       - name: চরিত্রের ছবি এলে ব্যাকগ্রাউন্ড মুছি
         run: |
-          if [ -n "$(git status --porcelain characters/_raw)" ]; then
+          if [ -n "$(git status --porcelain characters/_raw props/_raw assets/_raw_logo)" ]; then
             python -m tools.prepare_characters
           fi
 
@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "page-bot"
           git config user.email "page-bot@users.noreply.github.com"
-          git add story data inbox characters 2>/dev/null || true
+          git add story data inbox characters backgrounds props assets 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "bot: telegram input"
             for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 5; done
