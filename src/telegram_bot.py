@@ -318,7 +318,7 @@ def handle_command(cmd: str, arg: str) -> str:
         a = arg.strip().lower()
         if a in ("on", "off"):
             set_kit_mode(a == "on")
-            return ("🎨 কিট-মোড চালু। এখন ক্যাপশন ছাড়া ছবি (File হিসেবে, একসাথে অনেকগুলোও চলবে) পাঠান; "
+            return ("🎨 কিট-মোড চালু। এখন ক্যাপশন ছাড়া ছবি (একসাথে অনেকগুলোও চলবে) পাঠান; "
                     "আমি দেখে নিজেই চিনে নেবো। শেষ হলে /kit off।" if a == "on"
                     else "🎨 কিট-মোড বন্ধ। এখন ছবি আগের নিয়মে (পোস্টের জন্য) যাবে।")
         return ("কিট-মোড: " + ("চালু" if kit_mode() else "বন্ধ") + "\n" + have_assets()
@@ -368,7 +368,8 @@ def handle_media(msg: dict, caption: str) -> str:
         return f"🧍 {who}/{emo} জমা হয়েছে; স্বচ্ছ ব্যাকগ্রাউন্ডের ছবি এখনই বানানো হচ্ছে।{warn}"
 
     is_label = bool(re.match(r"^\s*(char|character|চরিত্র|bg|background|ব্যাকগ্রাউন্ড|prop|জিনিস|logo|লোগো)\b", caption or "", re.I))
-    if kind == "image" and kit_mode() and not is_label:
+    # অ্যালবাম (একসাথে অনেক ছবি) কখনো পোস্টের জন্য নয়, তাই কিট-মোডের সংরক্ষণ দেরিতে পৌঁছালেও এগুলো আর্ট কিট হিসেবেই ধরি
+    if kind == "image" and (kit_mode() or msg.get("media_group_id")) and not is_label:
         tmp = ROOT / "inbox" / "_kit_tmp" / f"kit_{mid}{ext}"
         download(file_id, tmp)
         try:
