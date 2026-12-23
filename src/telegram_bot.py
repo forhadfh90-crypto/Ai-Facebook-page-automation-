@@ -334,6 +334,9 @@ def handle_media(msg: dict, caption: str) -> str:
         warn = "\n⚠ এটা ছবি হিসেবে এসেছে, Telegram মান কমিয়েছে। ভালো মানের জন্য File হিসেবে পাঠান।" if is_photo else ""
         return f"🧍 {who}/{emo} জমা হয়েছে; স্বচ্ছ ব্যাকগ্রাউন্ডের ছবি এখনই বানানো হচ্ছে।{warn}"
 
+    if kind == "image" and msg.get("media_group_id") and not (caption or "").strip():
+        return ("⚠ অ্যালবাম হিসেবে অনেকগুলো ছবি এলে প্রতিটির ক্যাপশন থাকে না, তাই নিইনি। "
+                "একটা একটা করে File হিসেবে ক্যাপশনসহ পাঠান।")
     km = re.match(r"^\s*(bg|background|ব্যাকগ্রাউন্ড|prop|জিনিস|logo|লোগো)\s*([A-Za-z0-9_]*)\s*$", caption or "", re.I)
     if kind == "image" and km:
         what, nm = km.group(1).lower(), km.group(2).lower()
