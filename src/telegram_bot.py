@@ -21,7 +21,8 @@ import sys
 
 import requests
 
-from .common import DATA, ROOT, STORY, is_paused, load_bible, load_config, log, now_local, read_json, secret, set_paused, write_json
+from . import asset_label
+from .common import CONTROL, DATA, ROOT, STORY, is_paused, load_bible, load_config, log, now_local, read_json, secret, set_paused, write_json
 
 API = "https://api.telegram.org"
 MANUAL = ROOT / "inbox" / "manual"
@@ -124,6 +125,28 @@ def dispatch_story(script: str, post: bool) -> None:
         raise TgError(f"workflow চালু করা যায়নি: HTTP {r.status_code} {r.text[:150]}")
 
 
+def kit_mode() -> bool:
+    return bool(read_json(CONTROL, {}).get("kit_mode"))
+
+
+def set_kit_mode(v: bool) -> None:
+    c = read_json(CONTROL, {})
+    c["kit_mode"] = bool(v)
+    write_json(CONTROL, c)
+
+
+def have_assets() -> str:
+    from .asset_label import BG, CHAR, EMOTIONS, PROP  # noqa: PLC0415
+    ex = lambda p: any(p.with_suffix(e).exists() for e in (".png", ".jpg", ".jpeg", ".webp"))  # noqa: E731
+    bgs = [k for k in BG if ex(ROOT / "backgrounds" / k)]
+    props = [k for k in PROP if (ROOT / "props" / f"{k}.png").exists() or ex(ROOT / "props" / "_raw" / k)]
+    chars = [f"{c}/{e}" for c in CHAR for e in EMOTIONS
+             if (ROOT / "characters" / c / f"{e}.png").exists() or ex(ROOT / "characters" / "_raw" / c / e)]
+    return (f"🏞 ব্যাকগ্রাউন্ড {len(bgs)}/{len(BG)}: {', '.join(bgs) or '-'}\n"
+            f"🧰 জিনিস {len(props)}/{len(PROP)}: {', '.join(props) or '-'}\n"
+            f"🧍 চরিত্র {len(chars)}: {', '.join(chars) or '-'}")
+
+
 def list_scripts() -> list[str]:
     return sorted(p.stem for p in (STORY / "scripts").glob("*.json"))
 
@@ -223,6 +246,7 @@ HELP = """🤖 কমান্ড
 /postnow — এখনই একটা পোস্ট (সত্যিকারের)
 /postnow video বা /postnow image
 /dryrun — পোস্ট না করে পরীক্ষা
+/kit — আর্ট কিটের কোন ছবি জমা আছে; /kit on দিলে ক্যাপশন ছাড়াই ছবি পাঠানো যায়
 /stories — গল্পের তালিকা
 /preview [নাম] — ৩ মিনিটের গল্প-ভিডিও বানিয়ে শুধু আপনাকে পাঠাবে (পোস্ট হবে না)
 /publish [নাম] — গল্প-ভিডিও বানিয়ে ফেসবুকে পোস্ট
@@ -290,6 +314,15 @@ def handle_command(cmd: str, arg: str) -> str:
         dispatch_story(name, cmd == "publish")
         return (f"🎬 '{name}' বানানো শুরু করেছি। ৫-১০ মিনিটে ভিডিও এই চ্যাটে আসবে; ফেসবুকে যাবে না।" if cmd == "preview"
                 else f"🚀 '{name}' বানিয়ে ফেসবুকে পোস্ট করছি। শেষ হলে জানাব।")
+    if cmd == "kit":
+        a = arg.strip().lower()
+        if a in ("on", "off"):
+            set_kit_mode(a == "on")
+            return ("🎨 কিট-মোড চালু। এখন ক্যাপশন ছাড়া ছবি (File হিসেবে, একসাথে অনেকগুলোও চলবে) পাঠান; "
+                    "আমি দেখে নিজেই চিনে নেবো। শেষ হলে /kit off।" if a == "on"
+                    else "🎨 কিট-মোড বন্ধ। এখন ছবি আগের নিয়মে (পোস্টের জন্য) যাবে।")
+        return ("কিট-মোড: " + ("চালু" if kit_mode() else "বন্ধ") + "\n" + have_assets()
+                + "\n\n/kit on বা /kit off লিখুন।")
     if cmd == "stories":
         return "গল্পের তালিকা:\n" + "\n".join(f"• {n}" for n in list_scripts())
     if cmd in ("postnow", "dryrun"):
@@ -334,6 +367,28 @@ def handle_media(msg: dict, caption: str) -> str:
         warn = "\n⚠ এটা ছবি হিসেবে এসেছে, Telegram মান কমিয়েছে। ভালো মানের জন্য File হিসেবে পাঠান।" if is_photo else ""
         return f"🧍 {who}/{emo} জমা হয়েছে; স্বচ্ছ ব্যাকগ্রাউন্ডের ছবি এখনই বানানো হচ্ছে।{warn}"
 
+    is_label = bool(re.match(r"^\s*(char|character|চরিত্র|bg|background|ব্যাকগ্রাউন্ড|prop|জিনিস|logo|লোগো)\b", caption or "", re.I))
+    if kind == "image" and kit_mode() and not is_label:
+        tmp = ROOT / "inbox" / "_kit_tmp" / f"kit_{mid}{ext}"
+        download(file_id, tmp)
+        try:
+            res = asset_label.label_image(load_config(), tmp)
+            if not res:
+                return ("❓ ছবিটা চিনতে পারিনি (বা AI ব্যস্ত)। ক্যাপশনসহ আবার পাঠান, যেমন: char dadi happy")
+            k, nm, emo = res
+            if k == "bg":
+                dest = ROOT / "backgrounds" / f"{nm}{ext}"
+            elif k == "prop":
+                dest = ROOT / "props" / "_raw" / f"{nm}{ext}"
+            else:
+                dest = RAW / nm / f"{emo}{ext}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            replaced = dest.exists()
+            tmp.replace(dest)
+            label = f"bg {nm}" if k == "bg" else f"prop {nm}" if k == "prop" else f"char {nm} {emo}"
+            return f"✅ {label}" + (" (আগেরটা বদলালো)" if replaced else "") + "\nভুল হলে ক্যাপশনসহ আবার পাঠান।"
+        finally:
+            tmp.unlink(missing_ok=True)
     if kind == "image" and msg.get("media_group_id") and not (caption or "").strip():
         return ("⚠ অ্যালবাম হিসেবে অনেকগুলো ছবি এলে প্রতিটির ক্যাপশন থাকে না, তাই নিইনি। "
                 "একটা একটা করে File হিসেবে ক্যাপশনসহ পাঠান।")
@@ -414,9 +469,7 @@ def handle_env() -> None:
         log("TG_UPDATE খালি")
         return
     upd = json.loads(raw)
-    if "update_id" in upd and _seen(upd["update_id"]):
-        log("এই আপডেট আগেই সামলানো হয়েছে")
-        return
+    # webhook এ প্রতি আপডেট আলাদা রানে আসে; একসাথে অনেক রানে একই ফাইল বদলালে git সংঘর্ষ হয়, তাই এখানে ভাগ করা স্টেট লিখি না
     process(upd)
 
 

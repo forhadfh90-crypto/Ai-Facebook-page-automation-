@@ -28,18 +28,35 @@ IMG_EXT = (".png", ".webp", ".jpg", ".jpeg")
 
 
 # ============================================================== ফন্ট ও লেখা ====
+LATIN_FONTS = [
+    "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+]
+
+
+def _has_bengali(text: str) -> bool:
+    return any("\u0980" <= ch <= "\u09ff" for ch in text)
+
+
 class Fonts:
+    """বাংলা ফন্টে ইংরেজি অক্ষর না-ও থাকতে পারে (বাক্স দেখায়), তাই শুধু-ইংরেজি লেখায় আলাদা ফন্ট নিই।"""
+
     def __init__(self, cfg: dict):
         self.path = pick_font(cfg)
-        self._c: dict[int, ImageFont.FreeTypeFont] = {}
+        self.latin = next((p for p in LATIN_FONTS if pathlib.Path(p).exists()), self.path)
+        self._c: dict[tuple, ImageFont.FreeTypeFont] = {}
 
-    def get(self, size: int) -> ImageFont.FreeTypeFont:
-        if size not in self._c:
+    def get(self, size: int, text: str = "") -> ImageFont.FreeTypeFont:
+        path = self.path if (not text or _has_bengali(text)) else self.latin
+        key = (path, size)
+        if key not in self._c:
             try:
-                self._c[size] = ImageFont.truetype(self.path, size, layout_engine=ImageFont.Layout.RAQM)
+                self._c[key] = ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.RAQM)
             except Exception:  # noqa: BLE001
-                self._c[size] = ImageFont.truetype(self.path, size)
-        return self._c[size]
+                self._c[key] = ImageFont.truetype(path, size)
+        return self._c[key]
 
 
 def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_w: int) -> list[str]:
@@ -58,7 +75,7 @@ def wrap_text(draw: ImageDraw.ImageDraw, text: str, font, max_w: int) -> list[st
 
 def text_block(text: str, fonts: Fonts, size: int, max_w: int, fill=(255, 255, 255, 255),
                stroke=(0, 0, 0, 255), stroke_w: int = 4, align="center", line_gap=1.25) -> Image.Image:
-    font = fonts.get(size)
+    font = fonts.get(size, text)
     probe = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     lines = wrap_text(probe, text, font, max_w)
     lh = int(size * line_gap)

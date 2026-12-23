@@ -11,8 +11,9 @@ on:
   # schedule:
   #   - cron: "*/30 * * * *"
 
+# প্রতিটি মেসেজ আলাদা রানে চলে (একসাথে অনেক ছবি এলে যেন কোনোটা বাদ না পড়ে)
 concurrency:
-  group: telegram
+  group: telegram-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -54,6 +55,7 @@ jobs:
           if [ -n "$(git status --porcelain characters/_raw props/_raw assets/_raw_logo)" ]; then
             python -m tools.prepare_characters
           fi
+          rm -rf inbox/_kit_tmp
 
       - name: সংরক্ষণ (repo তে commit)
         if: always()
@@ -63,5 +65,5 @@ jobs:
           git add story data inbox characters backgrounds props assets 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "bot: telegram input"
-            for i in 1 2 3; do git pull --rebase --autostash && git push && break || sleep 5; done
+            for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash && git push && break || sleep $((RANDOM % 15 + 3)); done
           fi
